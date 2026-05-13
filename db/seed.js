@@ -4,15 +4,24 @@ import bcrypt from "npm:bcryptjs";
 async function seed() {
   console.log("Seeding database...");
 
+  // Delete in correct order to respect foreign keys
+  db.exec(`DELETE FROM interest_registrations`);
+  db.exec(`DELETE FROM programme_modules`);
+  db.exec(`DELETE FROM modules`);
+  db.exec(`DELETE FROM programmes`);
+  db.exec(`DELETE FROM staff`);
+  db.exec(`DELETE FROM users`);
+
+  // Reset auto-increment counters
+  db.exec(`DELETE FROM sqlite_sequence WHERE name IN ('users','staff','programmes','modules','interest_registrations')`);
+
   // --- Admin user ---
   const passwordHash = await bcrypt.hash("admin123", 10);
-  db.exec(`DELETE FROM users`);
   db.prepare(`INSERT OR IGNORE INTO users (username, password_hash, role) VALUES (?, ?, ?)`)
     .run("admin", passwordHash, "admin");
   console.log("Admin user created (username: admin, password: admin123)");
 
   // --- Staff ---
-  db.exec(`DELETE FROM staff`);
   const staffMembers = [
     ["Dr. Alice Johnson", "a.johnson@university.ac.uk", "Programme leader specialising in Software Engineering.", "/static/images/staff1.jpg"],
     ["Dr. Bob Smith",     "b.smith@university.ac.uk",   "Expert in Cybersecurity and Network Systems.",           "/static/images/staff2.jpg"],
@@ -26,16 +35,15 @@ async function seed() {
   console.log("Staff seeded");
 
   // --- Programmes ---
-  db.exec(`DELETE FROM programmes`);
   const programmes = [
-    ["BSc Computer Science",        "bsc-computer-science",        "Undergraduate", "A comprehensive programme covering software development, algorithms, and system design.", "/static/images/prog1.jpg", 3, 1, 1],
-    ["BSc Cybersecurity",           "bsc-cybersecurity",           "Undergraduate", "Develop skills to protect systems, networks and data from digital attacks.",             "/static/images/prog2.jpg", 3, 1, 2],
-    ["BSc Artificial Intelligence", "bsc-artificial-intelligence", "Undergraduate", "Explore machine learning, neural networks, and intelligent system design.",              "/static/images/prog3.jpg", 3, 1, 3],
-    ["MSc Data Science",            "msc-data-science",            "Postgraduate",  "Advanced study of data analysis, statistical modelling, and big data technologies.",    "/static/images/prog4.jpg", 1, 1, 4],
-    ["MSc Cybersecurity",           "msc-cybersecurity",           "Postgraduate",  "Postgraduate training in advanced security concepts and ethical hacking.",              "/static/images/prog5.jpg", 1, 1, 2],
-    ["MSc Artificial Intelligence", "msc-artificial-intelligence", "Postgraduate",  "Deep dive into AI research, advanced ML techniques and applications.",                  "/static/images/prog6.jpg", 1, 0, 3],
-    ["BSc Software Engineering",    "bsc-software-engineering",    "Undergraduate", "Learn to design, build and maintain large-scale software systems.",                     "/static/images/prog7.jpg", 3, 1, 1],
-    ["BSc Data Science",            "bsc-data-science",            "Undergraduate", "Undergraduate introduction to data analysis, Python, statistics, and visualisation.",   "/static/images/prog8.jpg", 3, 1, 4],
+    ["BSc Computer Science",        "bsc-computer-science",        "Undergraduate", "A comprehensive programme covering software development, algorithms, and system design.", "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&q=80", 3, 1, 1],
+    ["BSc Cybersecurity",           "bsc-cybersecurity",           "Undergraduate", "Develop skills to protect systems, networks and data from digital attacks.",             "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&q=80", 3, 1, 2],
+    ["BSc Artificial Intelligence", "bsc-artificial-intelligence", "Undergraduate", "Explore machine learning, neural networks, and intelligent system design.",              "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=800&q=80", 3, 1, 3],
+    ["MSc Data Science",            "msc-data-science",            "Postgraduate",  "Advanced study of data analysis, statistical modelling, and big data technologies.",    "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80", 1, 1, 4],
+    ["MSc Cybersecurity",           "msc-cybersecurity",           "Postgraduate",  "Postgraduate training in advanced security concepts and ethical hacking.",              "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=800&q=80", 1, 1, 2],
+    ["MSc Artificial Intelligence", "msc-artificial-intelligence", "Postgraduate",  "Deep dive into AI research, advanced ML techniques and applications.",                  "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&q=80", 1, 0, 3],
+    ["BSc Software Engineering",    "bsc-software-engineering",    "Undergraduate", "Learn to design, build and maintain large-scale software systems.",                     "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&q=80", 3, 1, 1],
+    ["BSc Data Science",            "bsc-data-science",            "Undergraduate", "Undergraduate introduction to data analysis, Python, statistics, and visualisation.",   "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80", 3, 1, 4],
   ];
   const progInsert = db.prepare(`
     INSERT INTO programmes (title, slug, level, description, image_url, duration_years, published, programme_leader_id)
@@ -44,9 +52,7 @@ async function seed() {
   for (const p of programmes) progInsert.run(...p);
   console.log("Programmes seeded");
 
-  // --- Modules (with code column) ---
-  db.exec(`DELETE FROM programme_modules`);
-  db.exec(`DELETE FROM modules`);
+  // --- Modules ---
   const modules = [
     // Year 1
     ["Introduction to Programming",    "CS101", "Fundamentals of programming using Python.",                       1, 20, 1],
@@ -82,13 +88,21 @@ async function seed() {
 
   // --- Programme-Module links ---
   const links = [
+    // BSc Computer Science
     [1,1],[1,2],[1,3],[1,4],[1,7],[1,8],[1,9],[1,12],[1,13],[1,17],
+    // BSc Cybersecurity
     [2,1],[2,4],[2,5],[2,7],[2,10],[2,14],[2,17],
+    // BSc Artificial Intelligence
     [3,1],[3,2],[3,6],[3,7],[3,11],[3,15],[3,17],
+    // MSc Data Science
     [4,18],[4,19],[4,20],[4,16],
+    // MSc Cybersecurity
     [5,18],[5,10],[5,14],[5,19],
+    // MSc Artificial Intelligence
     [6,18],[6,19],[6,11],[6,15],
+    // BSc Software Engineering
     [7,1],[7,2],[7,3],[7,8],[7,9],[7,12],[7,13],[7,17],
+    // BSc Data Science
     [8,1],[8,6],[8,7],[8,11],[8,16],[8,17],
   ];
   const linkInsert = db.prepare(`INSERT OR IGNORE INTO programme_modules (programme_id, module_id) VALUES (?, ?)`);
@@ -96,7 +110,6 @@ async function seed() {
   console.log("Programme-module links seeded");
 
   // --- Interest registrations ---
-  db.exec(`DELETE FROM interest_registrations`);
   const interests = [
     ["Jane",  "Doe",    "jane.doe@email.com",   1],
     ["John",  "Smith",  "john.smith@email.com", 1],

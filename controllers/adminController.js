@@ -8,6 +8,8 @@ import { Interest }         from "../models/interest.js";
 import { loginPage }        from "../views/admin/login.js";
 import { dashboardPage }    from "../views/admin/dashboard.js";
 import { adminProgrammesPage, programmeFormPage } from "../views/admin/programmes.js";
+import { adminStaffPage, staffFormPage } from "../views/admin/staff.js";
+import { adminModulesPage, moduleFormPage } from "../views/admin/modules.js";
 import { studentsPage }     from "../views/admin/students.js";
 import { sanitiseText, isNonEmpty } from "../middleware/security.js";
 
@@ -184,6 +186,124 @@ export const adminController = {
     ctx.response.body = csv;
     ctx.response.type = "text/csv";
   },
+
+  // ---- Staff ----
+
+  staffIndex(ctx) {
+    const staffList = Staff.getAll();
+    ctx.response.body = adminStaffPage(ctx.state.user, staffList);
+    ctx.response.type = "text/html";
+  },
+
+  staffNew(ctx) {
+    ctx.response.body = staffFormPage(ctx.state.user);
+    ctx.response.type = "text/html";
+  },
+
+  async staffCreate(ctx) {
+    const body = await ctx.request.body.formData();
+    const data = extractStaffData(body);
+    const errors = validateStaff(data);
+    if (errors.length) {
+      ctx.response.body = staffFormPage(ctx.state.user, null, errors);
+      ctx.response.type = "text/html";
+      return;
+    }
+    Staff.create(data);
+    ctx.response.redirect("/admin/staff");
+  },
+
+  staffEdit(ctx) {
+    const id = parseInt(ctx.params.id, 10);
+    const staff = Staff.getById(id);
+    if (!staff) { ctx.response.status = 404; ctx.response.body = "Not found"; return; }
+    ctx.response.body = staffFormPage(ctx.state.user, staff);
+    ctx.response.type = "text/html";
+  },
+
+  async staffUpdate(ctx) {
+    const id = parseInt(ctx.params.id, 10);
+    const staff = Staff.getById(id);
+    if (!staff) { ctx.response.status = 404; ctx.response.body = "Not found"; return; }
+    const body = await ctx.request.body.formData();
+    const data = extractStaffData(body);
+    const errors = validateStaff(data);
+    if (errors.length) {
+      ctx.response.body = staffFormPage(ctx.state.user, { ...staff, ...data }, errors);
+      ctx.response.type = "text/html";
+      return;
+    }
+    Staff.update(id, data);
+    ctx.response.redirect("/admin/staff");
+  },
+
+  async staffDelete(ctx) {
+    const id = parseInt(ctx.params.id, 10);
+    Staff.delete(id);
+    ctx.response.redirect("/admin/staff");
+  },
+
+  // ---- Modules ----
+
+  modulesIndex(ctx) {
+    const modules = Module.getAll();
+    ctx.response.body = adminModulesPage(ctx.state.user, modules);
+    ctx.response.type = "text/html";
+  },
+
+  moduleNew(ctx) {
+    const staffList = Staff.getAll();
+    ctx.response.body = moduleFormPage(ctx.state.user, staffList);
+    ctx.response.type = "text/html";
+  },
+
+  async moduleCreate(ctx) {
+    const body = await ctx.request.body.formData();
+    const data = extractModuleData(body);
+    const errors = validateModule(data);
+    if (Module.codeExists(data.code)) errors.push("That module code is already in use.");
+    if (errors.length) {
+      const staffList = Staff.getAll();
+      ctx.response.body = moduleFormPage(ctx.state.user, staffList, null, errors);
+      ctx.response.type = "text/html";
+      return;
+    }
+    Module.create(data);
+    ctx.response.redirect("/admin/modules");
+  },
+
+  moduleEdit(ctx) {
+    const id = parseInt(ctx.params.id, 10);
+    const module = Module.getById(id);
+    if (!module) { ctx.response.status = 404; ctx.response.body = "Not found"; return; }
+    const staffList = Staff.getAll();
+    ctx.response.body = moduleFormPage(ctx.state.user, staffList, module);
+    ctx.response.type = "text/html";
+  },
+
+  async moduleUpdate(ctx) {
+    const id = parseInt(ctx.params.id, 10);
+    const module = Module.getById(id);
+    if (!module) { ctx.response.status = 404; ctx.response.body = "Not found"; return; }
+    const body = await ctx.request.body.formData();
+    const data = extractModuleData(body);
+    const errors = validateModule(data);
+    if (Module.codeExists(data.code, id)) errors.push("That module code is already in use.");
+    if (errors.length) {
+      const staffList = Staff.getAll();
+      ctx.response.body = moduleFormPage(ctx.state.user, staffList, { ...module, ...data }, errors);
+      ctx.response.type = "text/html";
+      return;
+    }
+    Module.update(id, data);
+    ctx.response.redirect("/admin/modules");
+  },
+
+  async moduleDelete(ctx) {
+    const id = parseInt(ctx.params.id, 10);
+    Module.delete(id);
+    ctx.response.redirect("/admin/modules");
+  },
 };
 
 // ---- Helpers ----
@@ -208,5 +328,40 @@ function validateProgramme(data) {
   if (!/^[a-z0-9-]+$/.test(data.slug)) errors.push("Slug may only contain lowercase letters, numbers, and hyphens.");
   if (!["Undergraduate", "Postgraduate"].includes(data.level)) errors.push("Level must be Undergraduate or Postgraduate.");
   if (isNaN(data.duration_years) || data.duration_years < 1) errors.push("Duration must be at least 1 year.");
+  return errors;
+}
+
+function extractStaffData(body) {
+  return {
+    name:      sanitiseText(body.get("name")      || ""),
+    email:     sanitiseText(body.get("email")     || ""),
+    bio:       sanitiseText(body.get("bio")       || ""),
+    image_url: sanitiseText(body.get("image_url") || ""),
+  };
+}
+
+function validateStaff(data) {
+  const errors = [];
+  if (!isNonEmpty(data.name)) errors.push("Name is required.");
+  return errors;
+}
+
+function extractModuleData(body) {
+  return {
+    title:            sanitiseText(body.get("title")            || ""),
+    code:             sanitiseText(body.get("code")             || "").toUpperCase(),
+    description:      sanitiseText(body.get("description")      || ""),
+    image_url:        sanitiseText(body.get("image_url")        || ""),
+    year_of_study:    parseInt(body.get("year_of_study") || "1", 10),
+    credits:          parseInt(body.get("credits")       || "20", 10),
+    module_leader_id: body.get("module_leader_id") ? parseInt(body.get("module_leader_id"), 10) : null,
+  };
+}
+
+function validateModule(data) {
+  const errors = [];
+  if (!isNonEmpty(data.title)) errors.push("Title is required.");
+  if (!isNonEmpty(data.code))  errors.push("Module code is required.");
+  if (isNaN(data.year_of_study) || data.year_of_study < 1) errors.push("Year of study must be at least 1.");
   return errors;
 }

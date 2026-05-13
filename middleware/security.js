@@ -44,7 +44,7 @@ export async function securityHeaders(ctx, next) {
   ctx.response.headers.set("X-XSS-Protection",         "1; mode=block");
   ctx.response.headers.set(
     "Content-Security-Policy",
-    "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline';"
+    "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com;; script-src 'self' 'unsafe-inline';"
   );
   ctx.response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
 }

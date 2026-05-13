@@ -36,10 +36,14 @@ export function programmePage(programme, modules, registered = false, flash = nu
     ? `
       <div class="interest-registered" aria-live="polite">
         <p>✅ You have registered your interest in this programme.</p>
-        <form action="/interest/withdraw" method="POST" class="inline-form">
+        <form action="/interest/withdraw" method="POST" class="interest-form" novalidate>
           <input type="hidden" name="programme_id" value="${programme.id}" />
-          <input type="hidden" name="_csrf" value="" />
-          <button type="submit" class="btn btn-outline btn-sm">Withdraw Interest</button>
+          <div class="form-group">
+            <label for="withdraw_email">Your Email Address <span aria-hidden="true">*</span></label>
+            <input id="withdraw_email" name="email" type="email" required
+                   autocomplete="email" placeholder="jane@example.com" />
+          </div>
+          <button type="submit" class="btn btn-outline">Withdraw Interest</button>
         </form>
       </div>
     `
@@ -67,6 +71,20 @@ export function programmePage(programme, modules, registered = false, flash = nu
           </div>
           <button type="submit" class="btn btn-primary">Register Interest</button>
         </form>
+        <div class="withdraw-section">
+          <details>
+            <summary>Want to withdraw a previous registration?</summary>
+            <form action="/interest/withdraw" method="POST" class="interest-form" novalidate style="margin-top:1rem">
+              <input type="hidden" name="programme_id" value="${programme.id}" />
+              <div class="form-group">
+                <label for="withdraw_email">Your Email Address <span aria-hidden="true">*</span></label>
+                <input id="withdraw_email" name="email" type="email" required
+                       autocomplete="email" placeholder="jane@example.com" />
+              </div>
+              <button type="submit" class="btn btn-outline">Withdraw Interest</button>
+            </form>
+          </details>
+        </div>
       </div>
     `;
 
@@ -131,6 +149,7 @@ export function programmePage(programme, modules, registered = false, flash = nu
           </div>
 
           <div class="sidebar-card interest-card">
+            ${flashHtml}
             ${interestForm}
           </div>
         </aside>

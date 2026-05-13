@@ -41,4 +41,20 @@ router.get("/admin/students",               requireAuth, adminController.student
 router.post("/admin/students/:id/delete",   requireAuth, adminController.studentDelete);
 router.get("/admin/students/export",        requireAuth, adminController.studentsExport);
 
+// Staff CRUD
+router.get("/admin/staff",                requireAuth, adminController.staffIndex);
+router.get("/admin/staff/new",            requireAuth, adminController.staffNew);
+router.post("/admin/staff",               requireAuth, adminController.staffCreate);
+router.get("/admin/staff/:id/edit",       requireAuth, adminController.staffEdit);
+router.post("/admin/staff/:id",           requireAuth, adminController.staffUpdate);
+router.post("/admin/staff/:id/delete",    requireAuth, adminController.staffDelete);
+
+// Modules CRUD
+router.get("/admin/modules",              requireAuth, adminController.modulesIndex);
+router.get("/admin/modules/new",          requireAuth, adminController.moduleNew);
+router.post("/admin/modules",             requireAuth, adminController.moduleCreate);
+router.get("/admin/modules/:id/edit",     requireAuth, adminController.moduleEdit);
+router.post("/admin/modules/:id",         requireAuth, adminController.moduleUpdate);
+router.post("/admin/modules/:id/delete",  requireAuth, adminController.moduleDelete);
+
 export default router;
