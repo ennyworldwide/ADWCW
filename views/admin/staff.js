@@ -77,12 +77,12 @@ export function staffFormPage(user, staff = null, errors = []) {
     <div class="container admin-layout">
       <nav class="admin-sidebar" aria-label="Admin navigation">
         <ul role="list">
-          <li><a href="/admin">📊 Dashboard</a></li>
-          <li><a href="/admin/programmes">🎓 Programmes</a></li>
-          <li><a href="/admin/modules">📚 Modules</a></li>
+          <li><a href="/admin">Dashboard</a></li>
+          <li><a href="/admin/programmes">Programmes</a></li>
+          <li><a href="/admin/modules">Modules</a></li>
           <li><a href="/admin/staff" class="active" aria-current="page">👤 Staff</a></li>
-          <li><a href="/admin/students">📋 Student Interests</a></li>
-          <li><a href="/admin/logout">🚪 Logout</a></li>
+          <li><a href="/admin/students">Student Interests</a></li>
+          <li><a href="/admin/logout">Logout</a></li>
         </ul>
       </nav>
       <main class="admin-main" id="main-content">

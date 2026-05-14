@@ -28,14 +28,14 @@ export function contactPage(flash = null) {
               <span class="contact-icon" aria-hidden="true">📍</span>
               <div>
                 <strong>Address</strong>
-                <address>The Gateway, Leicester, LE1 9BH, United Kingdom</address>
+                <address>The House, Leicester, LE2 7PT, United Kingdom</address>
               </div>
             </li>
             <li>
               <span class="contact-icon" aria-hidden="true">📞</span>
               <div>
                 <strong>Phone</strong>
-                <a href="tel:+441162551551">+44 (0)116 255 1551</a>
+                <a href="tel:+4474244106">+44 (0)7424 4106</a>
               </div>
             </li>
             <li>
